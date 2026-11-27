@@ -2,21 +2,25 @@ import { useState } from "react";
 
 function NewPostForm({ onAdd }) {
     const [title, setTitle] = useState("");
-    const [body, setBody] = useState("");
+    const [content, setContent] = useState("");
     const [error, setError] = useState("");
 
-    function handleSubmit(e) {
+    async function handleSubmit(e) {
         e.preventDefault();
 
-        if (title.trim() === "" || body.trim() === "") {
+        if (title.trim() === "" || content.trim() === "") {
             setError("Title & Body are required")
             return;
         }
+        try {
 
-        onAdd({ title: title.trim(), body: body.trim() });
-        setTitle("")
-        setBody("")
-        setError("")
+            await onAdd({ title: title.trim(), content: content.trim() });
+            setTitle("")
+            setContent("")
+            setError("")
+        } catch (err) {
+            setError(err.message)
+        }
     }
 
     return (
@@ -31,8 +35,8 @@ function NewPostForm({ onAdd }) {
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 rows={4}
                 placeholder="What do you want to share with the void?"
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
             />
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button

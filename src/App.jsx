@@ -1,43 +1,56 @@
+import { getPosts, deletePost, createPost } from "./api";
 import NewPostForm from "./components/NewPostForm";
 import PostList from "./components/PostList"
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function App() {
-  const [posts, setPosts] = useState([
-        {
-            id: 0,
-            title: "Post 1",
-            body: "This is the first post."
-        },
-        {
-            id: 1,
-            title: "Post 2",
-            body: "This is the second post."
-        },
-        {
-            id: 2,
-            title: "Post 3",
-            body: "This is the third post."
-        },
-    ]) 
 
-    function onDelete(id) {
-        console.log(posts.find((post) => post.id === id));
-        setPosts(posts.filter((post) => post.id !== id));
+  const [posts, setPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let ignore = false;
+    
+    async function load() {
+      try {
+        const data = await getPosts();
+        if (!ignore) setPosts(data);
+      } catch (err) {
+        if(!ignore) setError(err.message);
+      } finally {
+        if(!ignore) setLoading(false);
+      }
     }
 
-    function onAdd({ title, body }) {
-        setPosts((prev) => {
-            const id = prev.length > 0 ? Math.max(...prev.map((post) => post.id)) + 1 : 0;
-            return [...prev, { title, body, id }];
-        });
+    load();
+
+    return () => {
+      ignore = true;
     }
+  }, [])
+
+  async function onDelete(id) {
+    try {
+      await deletePost(id);
+      setPosts((prev) => prev.filter((post) => post.id !== id)) 
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function onAdd({ title, content }) {
+    const post = await createPost({ title, content, authorId: 1})
+    setPosts((prev) => [post, ...prev])
+  }
 
   return (
     <div className="min-h-screen bg-slate-100">
       <main className="mx-auto max-w-2xl p-6 space-y-6">
         <h1 className="text-3xl font-bold text-slate-800">tiny</h1>
         <NewPostForm onAdd={onAdd} />
+        {loading && <p className="text-slate-500">Loading posts...</p>}
+        {error && <p className="bg-red-50 border border-red-300 text-red-800 rounded-lg p-4">{error}</p>}
         <PostList posts={posts} onDelete={onDelete} />
       </main>
     </div>

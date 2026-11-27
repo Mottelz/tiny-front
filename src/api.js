@@ -1,0 +1,38 @@
+const API_URL="http://localhost:3000"
+
+async function request(path, options) {
+    const res = await fetch(API_URL + path, options)
+
+    if(res.status === 204) return null;
+
+    const data = await res.json();
+
+    if(!res.ok) {
+        const message = Array.isArray(data.message) ? data.message.join(", ") : data.message;
+        throw new Error(message);
+    }
+
+    return data;
+}
+
+function sendJson(method, body) {
+    return {
+        method,
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+    }
+}
+
+export function getPosts() {
+    return request("/post")
+}
+
+export function createPost(post) {
+    return request("/post", sendJson("POST", post));
+}
+
+export function deletePost(id) {
+    return request(`/post/${id}`, { method: "DELETE" });
+}
