@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { PostsContext } from "../contexts/PostsContext";
 
-function NewPostForm({ onAdd }) {
+
+function NewPostForm() {
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [error, setError] = useState("");
+
+    const { addPost } = useContext(PostsContext);
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -13,8 +17,7 @@ function NewPostForm({ onAdd }) {
             return;
         }
         try {
-
-            await onAdd({ title: title.trim(), content: content.trim() });
+            await addPost({ title: title.trim(), content: content.trim(), authorId: 1 });
             setTitle("")
             setContent("")
             setError("")

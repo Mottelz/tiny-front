@@ -1,16 +1,21 @@
 import Post from './Post';
+import { useContext } from 'react';
+import { PostsContext } from '../contexts/PostsContext';
 
-function PostList({ posts, onDelete }) {
+function PostList() {
 
-    if (!posts) {
-        return <p className="bg-yellow-50 border border-yellow-300 text-yellow-800 rounded-lg p-4">&#128544; You forgot to give me posts to render! &lt;3 PostList</p>
+    const {posts, loading, error} = useContext(PostsContext);
+
+    if (loading) {
+        return <p className="text-slate-500">Loading...</p>
     }
 
     return (
         <div className="space-y-4">
-        {posts.map((post) => {
-            return <Post key={post.id} post={post} onDelete={onDelete} />
-        })}
+            {error  && <p>{error}</p>}
+            {posts.map((post) => {
+                return <Post key={post.id} post={post} />
+            })}
         </div>
     )
 }
