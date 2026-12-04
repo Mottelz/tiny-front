@@ -36,3 +36,15 @@ export function createPost(post) {
 export function deletePost(id) {
     return request(`/post/${id}`, { method: "DELETE" });
 }
+
+export function login(email, password) {
+    return request("/auth/login", sendJson("POST", { email, password }));
+}
+
+export function getProfile(token) {
+    return request("/auth/profile", {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+}

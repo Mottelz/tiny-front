@@ -1,12 +1,14 @@
 import { useContext, useState } from "react";
 import { PostsContext } from "../contexts/PostsContext";
+import { AuthContext } from "../contexts/AuthContext";
 
 
 function NewPostForm() {
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [error, setError] = useState("");
-
+    
+    const { user } = useContext(AuthContext)
     const { addPost } = useContext(PostsContext);
 
     async function handleSubmit(e) {
@@ -17,7 +19,11 @@ function NewPostForm() {
             return;
         }
         try {
-            await addPost({ title: title.trim(), content: content.trim(), authorId: 1 });
+            await addPost({ 
+                title: title.trim(), 
+                content: content.trim(), 
+                authorId: user.id 
+            });
             setTitle("")
             setContent("")
             setError("")
