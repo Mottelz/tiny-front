@@ -1,15 +1,14 @@
 import { useContext, useState } from "react";
 import { PostsContext } from "../contexts/PostsContext";
-import { AuthContext } from "../contexts/AuthContext";
+import { useNavigate } from "react-router";
 
 
 function NewPostForm() {
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [error, setError] = useState("");
-    
-    const { user } = useContext(AuthContext)
     const { addPost } = useContext(PostsContext);
+    const navigate = useNavigate();
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -21,12 +20,9 @@ function NewPostForm() {
         try {
             await addPost({ 
                 title: title.trim(), 
-                content: content.trim(), 
-                authorId: user.id 
+                content: content.trim(),
             });
-            setTitle("")
-            setContent("")
-            setError("")
+            navigate("/");
         } catch (err) {
             setError(err.message)
         }

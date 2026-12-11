@@ -1,8 +1,10 @@
 import { useContext, useState } from "react";
 import { AuthContext } from "../contexts/AuthContext";
+import { useNavigate } from "react-router";
 
 function LoginForm() {
     const { logIn } = useContext(AuthContext);
+    const navigate = useNavigate();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -12,6 +14,7 @@ function LoginForm() {
 
         try {
             await logIn(email, password);
+            navigate("/");
         } catch {
             setError("Wrong email or password");
         }

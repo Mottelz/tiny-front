@@ -4,7 +4,6 @@ async function request(path, options) {
     const res = await fetch(API_URL + path, options)
 
     if(res.status === 204) return null;
-
     const data = await res.json();
 
     if(!res.ok) {
@@ -15,11 +14,17 @@ async function request(path, options) {
     return data;
 }
 
+function authHeader() {
+    const token = localStorage.getItem("token");
+    return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
 function sendJson(method, body) {
     return {
         method,
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            ...authHeader()
         },
         body: JSON.stringify(body)
     }
@@ -29,12 +34,20 @@ export function getPosts() {
     return request("/post")
 }
 
+export function getPost(id) {
+    return request(`/post/${id}`)
+}
+
 export function createPost(post) {
     return request("/post", sendJson("POST", post));
 }
 
+export function getUsers() {
+    return request("/user")
+}
+
 export function deletePost(id) {
-    return request(`/post/${id}`, { method: "DELETE" });
+    return request(`/post/${id}`, { method: "DELETE", headers: authHeader() });
 }
 
 export function login(email, password) {
