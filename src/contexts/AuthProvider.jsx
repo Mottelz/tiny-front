@@ -13,20 +13,24 @@ function AuthProvider({ children }){
         getProfile(token).then((profile) => {
             if (!ignore) setUser(profile) 
         }).catch(() => localStorage.removeItem("token"))
+
+        return () => {
+            ignore = true;
+        }
     }, [])
 
-    async function login(email, password) {
+    async function logIn(email, password) {
         const { access_token } = await login(email, password);
         localStorage.setItem("token", access_token);
         setUser(await getProfile(access_token))
     }
 
-    async function logout() {
+    function logOut() {
         localStorage.removeItem("token")
         setUser(null);
     }
 
-    return <AuthContext values={{user, login, logout}}>{children}</AuthContext>
+    return <AuthContext value={{user, logIn, logOut}}>{children}</AuthContext>
 }
 
 export default AuthProvider;

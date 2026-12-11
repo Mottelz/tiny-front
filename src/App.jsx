@@ -5,7 +5,7 @@ import { AuthContext } from "./contexts/AuthContext";
 import LoginForm from "./components/LoginForm";
 
 function App() {
-  const { user, logout } = useContext(AuthContext);
+  const { user, logOut } = useContext(AuthContext);
 
   return (
     <div className="min-h-screen bg-slate-100">
